@@ -155,7 +155,7 @@ reset_palette()  # back to the terminal's own colors
 ```
 
 Bundled palettes: Catppuccin Mocha/Latte, Tokyo Night, Solarized Light,
-GitHub Light, Rose Pine Dawn, and a set of originals (ocean, forest, sunset,
+GitHub Light, Rose Pine Dawn, Pi Light, and a set of originals (ocean, forest, sunset,
 vaporwave, green_screen, deep_black, purple_puppy, bubblegum_pink).
 
 Each palette bridges to the markdown renderer, so themed output matches the
