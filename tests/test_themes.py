@@ -26,7 +26,7 @@ HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 # =============================================================================
 class TestPaletteRegistry:
     def test_bundled_palettes_exist(self):
-        for name in ("catppuccin_mocha", "tokyo_night", "purple_puppy", "solarized_light"):
+        for name in ("catppuccin_mocha", "tokyo_night", "purple_puppy", "solarized_light", "pi_light"):
             assert name in PALETTES
 
     def test_every_palette_is_well_formed(self):
