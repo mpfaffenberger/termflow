@@ -7,7 +7,8 @@ Each palette ships:
 * ``ansi`` -- 16 #rrggbb hex strings (ANSI slots 0-15)
 
 The Catppuccin / Tokyo Night / Solarized palettes follow the canonical
-upstream specs. The rest are original, coherent schemes.
+upstream specs. GitHub Light, Rose Pine Dawn and Pi Light are based on
+upstream themes. The rest are original schemes.
 """
 
 from __future__ import annotations
