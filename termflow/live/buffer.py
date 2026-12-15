@@ -223,7 +223,10 @@ class Region:
         self, x: int, y: int, text: str, fg: int = DEFAULT, bg: int = DEFAULT, attrs: int = 0
     ) -> int:
         """Write plain ``text`` at (x, y); returns the x after the last cell."""
-        if (text.isascii() and text.isprintable()) or all(_char_width(c) == 1 for c in text):
+        if (text.isascii() and text.isprintable()) or (
+            all(_char_width(c) == 1 for c in text)
+            and sum(1 for _ in iter_graphemes(text)) == len(text)
+        ):
             # Fast path: one cell per char, so the whole run is a slice write.
             run = self._clip_run(x, y, len(text))
             if run is not None:
@@ -260,6 +263,10 @@ class Region:
     def _put_char(self, x: int, y: int, ch: str, fg: int, bg: int, attrs: int) -> int:
         w: int = _char_width(ch)
         if w < 0:  # control char: ignore
+            return x
+        if w > 2:  # a cell holds at most a wide char: write such a cluster code point by code point
+            for c in ch:
+                x = self._put_char(x, y, c, fg, bg, attrs)
             return x
         if w == 0:  # combining mark: attach to the previous cell
             i = self._index(x - 1, y)
