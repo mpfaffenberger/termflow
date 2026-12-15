@@ -36,7 +36,7 @@ CLI usage:
     $ tf --doom
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 from termflow.config import Config
 from termflow.diff import DiffRenderer, DiffStream, DiffTheme, render_diff
