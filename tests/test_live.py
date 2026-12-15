@@ -102,6 +102,24 @@ class TestRegion:
         assert end == 3
         assert buf.chars[:3] == ["界", WIDE_TAIL, "a"]
 
+    def test_grapheme_cluster_takes_one_cell(self) -> None:
+        family = "\U0001f468\u200d\U0001f469\u200d\U0001f467"
+        flag, heart = "\U0001f1e9\U0001f1ea", "\u2764\ufe0f"
+        buf = ScreenBuffer(8, 1)
+        end = buf.region().text(0, 0, f"{family}{flag}{heart}e\u0301a")
+        assert end == 8
+        assert buf.chars == [family, WIDE_TAIL, flag, WIDE_TAIL, heart, WIDE_TAIL, "e\u0301", "a"]
+
+    def test_narrow_code_points_forming_one_cluster_share_a_cell(self) -> None:
+        buf = ScreenBuffer(3, 1)
+        assert buf.region().text(0, 0, "\u0e01\u0e33") == 2
+        assert buf.chars[:2] == ["\u0e01\u0e33", WIDE_TAIL]
+
+    def test_cluster_wider_than_two_cells_is_split(self) -> None:
+        buf = ScreenBuffer(5, 1)
+        assert buf.region().text(0, 0, "\u1100\u1100a") == 5
+        assert buf.chars == ["\u1100", WIDE_TAIL, "\u1100", WIDE_TAIL, "a"]
+
     def test_wide_char_cut_by_edge_is_blanked(self):
         buf = ScreenBuffer(3, 1)
         buf.region().text(2, 0, "界")

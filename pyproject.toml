@@ -38,7 +38,7 @@ classifiers = [
 ]
 dependencies = [
     "pygments>=2.17.0",
-    "wcwidth>=0.2.12",
+    "wcwidth>=0.3.0",
     "tomli>=1.1.0; python_version < '3.11'",
 ]
 
