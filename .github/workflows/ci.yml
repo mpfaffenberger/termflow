@@ -42,6 +42,9 @@ jobs:
       - name: Run tests
         run: uv run pytest tests/ -v --tb=short
 
+      - name: Run tests on the wcwidth floor
+        run: uv run --with wcwidth==0.3.0 pytest tests/ -q --tb=short
+
   build:
     name: Build Package
     runs-on: ubuntu-latest
