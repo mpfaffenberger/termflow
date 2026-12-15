@@ -102,6 +102,13 @@ class TestRegion:
         assert end == 3
         assert buf.chars[:3] == ["界", WIDE_TAIL, "a"]
 
+    def test_grapheme_cluster_takes_one_cell(self):
+        family = "\U0001f468\u200d\U0001f469\u200d\U0001f467"
+        buf = ScreenBuffer(5, 1)
+        end = buf.region().text(0, 0, f"{family}e\u0301a")
+        assert end == 4
+        assert buf.chars[:4] == [family, WIDE_TAIL, "e\u0301", "a"]
+
     def test_wide_char_cut_by_edge_is_blanked(self):
         buf = ScreenBuffer(3, 1)
         buf.region().text(2, 0, "界")

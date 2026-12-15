@@ -17,10 +17,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 from operator import ne
 
-from wcwidth import wcwidth
+from wcwidth import iter_graphemes, wcswidth
 
-#: wcwidth is pure but not cheap; UIs reuse a small alphabet every frame.
-_char_width = lru_cache(maxsize=4096)(wcwidth)
+#: Width of one grapheme cluster (a ZWJ emoji sequence is one 2-cell glyph).
+#: wcswidth is pure but not cheap; UIs reuse a small alphabet every frame.
+_char_width = lru_cache(maxsize=4096)(wcswidth)
 
 #: "Use the terminal's default color" sentinel for fg/bg.
 DEFAULT = -1
@@ -233,7 +234,7 @@ class Region:
                 b.bg[start:end] = [bg] * n
                 b.attrs[start:end] = [attrs] * n
             return x + len(text)
-        for ch in text:
+        for ch in iter_graphemes(text):
             x = self._put_char(x, y, ch, fg, bg, attrs)
         return x
 
