@@ -19,8 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `detect_color_mode`, `get_color_mode` and `set_color_mode` in
-  `termflow.ansi`. Detection matches Rich: truecolor when `COLORTERM` is
-  `truecolor` or `24bit`, or on Windows; 256 colors otherwise.
+  `termflow.ansi`. Detection follows Rich's rule for the common cases:
+  truecolor when `COLORTERM` is `truecolor` or `24bit`, or on Windows;
+  256 colors otherwise. Terminals with fewer than 256 colors or `TERM=dumb`
+  are not distinguished (termflow has no plain-text mode yet).
   `set_color_mode` lets applications that already know the terminal's
   capabilities pass them on.
 - `rgb_to_ansi256` for mapping an RGB color to the nearest xterm 256-color
@@ -29,7 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `Highlighter`'s `true_color` argument now defaults to `None`, meaning follow
-  the detected color mode. Passing `True` or `False` behaves as before.
+  the detected color mode; highlighters created that way pick up later
+  `set_color_mode` calls. Passing `True` or `False` behaves as before.
 
 ## [1.1.0] - 2026-12-15
 

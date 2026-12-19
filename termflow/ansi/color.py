@@ -29,11 +29,17 @@ _CUBE_LEVELS = (0, 95, 135, 175, 215, 255)
 def detect_color_mode(
     environ: Mapping[str, str] | None = None, platform: str | None = None
 ) -> ColorMode:
-    """Detect whether the terminal supports truecolor, the same way Rich does.
+    """Detect the terminal's color capability from the environment.
 
-    ``COLORTERM=truecolor`` (or ``24bit``) is the standard advertisement;
-    modern Windows consoles support truecolor without setting it. Anything
-    else gets the 256-color palette, which virtually every terminal supports.
+    ``COLORTERM=truecolor`` (or ``24bit``, any case) is the standard
+    advertisement; Windows is assumed to support truecolor, as Windows
+    Terminal and modern conhost do. Anything else gets the 256-color palette.
+
+    This follows the same rule as Rich for the common cases, but it does not
+    distinguish 16-color or ``TERM=dumb`` terminals: termflow has no
+    plain-text mode yet, so 256-color codes are the most compatible output it
+    can produce there. Applications that know more should call
+    ``set_color_mode``.
 
     Args:
         environ: Environment to inspect (defaults to ``os.environ``).
@@ -238,8 +244,12 @@ def fg_color(hex_color: str) -> str:
         ANSI escape sequence for foreground color, or empty string if invalid.
 
     Example:
+        >>> set_color_mode("truecolor")  # or on a terminal advertising truecolor
         >>> fg_color("#FF5500")
         '\\x1b[38;2;255;85;0m'
+        >>> set_color_mode("256")
+        >>> fg_color("#FF5500")
+        '\\x1b[38;5;202m'
         >>> fg_color("invalid")
         ''
     """
@@ -259,8 +269,12 @@ def bg_color(hex_color: str) -> str:
         ANSI escape sequence for background color, or empty string if invalid.
 
     Example:
+        >>> set_color_mode("truecolor")  # or on a terminal advertising truecolor
         >>> bg_color("#FF5500")
         '\\x1b[48;2;255;85;0m'
+        >>> set_color_mode("256")
+        >>> bg_color("#FF5500")
+        '\\x1b[48;5;202m'
         >>> bg_color("invalid")
         ''
     """
