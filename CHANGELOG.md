@@ -31,6 +31,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Highlighter`'s `true_color` argument now defaults to `None`, meaning follow
   the detected color mode. Passing `True` or `False` behaves as before.
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- `pi_light` palette, close to the light theme of the `pi` coding agent.
+
+### Fixed
+
+- `ScreenBuffer` measures grapheme clusters, so a ZWJ emoji sequence, a flag or
+  a base letter with combining marks fills the cells terminals draw it in.
+  Requires `wcwidth>=0.3`.
+
 ## [1.0.0] - 2026-10-02
 
 ### Added
