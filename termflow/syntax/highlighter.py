@@ -241,12 +241,38 @@ class Highlighter:
         Args:
             style: Pygments style name (monokai, native, vim, dracula, etc.)
             true_color: Use 24-bit true-color (vs 256-color fallback). ``None``
-                follows the terminal's color mode (see ``get_color_mode``).
+                follows the terminal's color mode (see ``get_color_mode``),
+                including later ``set_color_mode`` calls.
         """
         self.style_name = style
-        self.true_color = get_color_mode() == "truecolor" if true_color is None else true_color
+        self._true_color = true_color
         self._formatter = self._create_formatter()
+        self._formatter_true_color = self.true_color
         self._lexer_cache: dict[str, object] = {}
+
+    @property
+    def true_color(self) -> bool:
+        """Whether output uses 24-bit color.
+
+        When the highlighter was created with ``true_color=None`` this follows
+        the active color mode on every access, so a later ``set_color_mode``
+        call takes effect for existing highlighters too.
+        """
+        if self._true_color is None:
+            return get_color_mode() == "truecolor"
+        return self._true_color
+
+    @true_color.setter
+    def true_color(self, value: bool | None) -> None:
+        self._true_color = value
+
+    def _active_formatter(self) -> Terminal256Formatter | TerminalTrueColorFormatter:
+        """Return the formatter for the current color mode, rebuilding if needed."""
+        true_color = self.true_color
+        if true_color != self._formatter_true_color:
+            self._formatter = self._create_formatter()
+            self._formatter_true_color = true_color
+        return self._formatter
 
     def _create_formatter(self) -> Terminal256Formatter | TerminalTrueColorFormatter:
         """Create the appropriate Pygments formatter."""
@@ -272,6 +298,7 @@ class Highlighter:
         """
         self.style_name = style
         self._formatter = self._create_formatter()
+        self._formatter_true_color = self.true_color
         # Clear lexer cache since formatter changed
         self._lexer_cache.clear()
 
@@ -330,7 +357,7 @@ class Highlighter:
         lexer = self.get_lexer(language)
         # Highlight and strip trailing whitespace/newlines added by Pygments
         # (str() pins the type: pygments' highlight() is untyped -> Any).
-        result = str(highlight(line, lexer, self._formatter))
+        result = str(highlight(line, lexer, self._active_formatter()))
         return result.rstrip("\n\r")
 
     def highlight_block(self, code: str, language: str = "text") -> str:
@@ -351,7 +378,7 @@ class Highlighter:
             >>> colored = h.highlight_block(code, "python")
         """
         lexer = self.get_lexer(language)
-        return str(highlight(code, lexer, self._formatter))
+        return str(highlight(code, lexer, self._active_formatter()))
 
     def highlight_lines(self, lines: list[str], language: str = "text") -> list[str]:
         """Highlight multiple lines of code.
@@ -404,7 +431,7 @@ class Highlighter:
             lexer = TextLexer()
             lang_name = "Text"
 
-        return highlight(code, lexer, self._formatter), lang_name
+        return highlight(code, lexer, self._active_formatter()), lang_name
 
     @staticmethod
     def available_styles() -> list[str]:
