@@ -4,7 +4,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/termflow-md.svg)](https://pypi.org/project/termflow-md/)
 [![Python versions](https://img.shields.io/pypi/pyversions/termflow-md.svg)](https://pypi.org/project/termflow-md/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 termflow renders markdown to ANSI as it arrives, line by line, which makes it
 a natural fit for LLM output. It also ships the surrounding machinery a
@@ -325,7 +325,7 @@ python -m termflow.live.demos.doom_wasm --wad freedoom1.wad   # or your own WADs
 
 This runs [doom.wasm](https://github.com/jacobenget/doom.wasm) (doomgeneric
 compiled to WebAssembly) inside a `FramebufferView`, letterboxed to 4:3, with
-Doom's console output in a side window. termflow (MIT) does not bundle the
+Doom's console output in a side window. termflow (MITNC-1.0) does not bundle the
 engine. On first use it downloads the GPL-2.0 module from its GitHub release
 (about 4.6 MB, shareware WAD included), checks it against a pinned SHA-256,
 and caches it (`%LOCALAPPDATA%\termflow` on Windows, `~/.cache/termflow`
@@ -402,4 +402,4 @@ Pull requests are welcome.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MITNC-1.0. See [LICENSE](LICENSE).
