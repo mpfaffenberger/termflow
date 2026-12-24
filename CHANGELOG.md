@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   backgrounds behind code blocks. `fg_color` / `bg_color` now emit the nearest
   256-color code unless the terminal advertises truecolor, and `Highlighter`
   picks its Pygments formatter the same way.
+- `read_key` decodes VT escape sequences on Windows consoles with VT input
+  enabled. An arrow key such as `ESC[B` used to read as Escape, closing menus
+  and leaving `[B` in the input. `escape_timeout` now applies on Windows too.
 
 ### Added
 

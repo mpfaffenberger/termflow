@@ -12,6 +12,7 @@ escape disambiguation, ``msvcrt`` on Windows).
 from __future__ import annotations
 
 import os
+import re
 import sys
 import time
 from typing import IO
@@ -82,6 +83,12 @@ _WINDOWS_SCAN_CODES: dict[str, str] = {
     "Q": Key.PAGE_DOWN,
     "S": Key.DELETE,
 }
+
+#: A whole CSI, SS3, scan-code or Alt+key tail, including any extra leading ESCs.
+_COMPLETE_ESCAPE_TAIL = re.compile(
+    r"\x1b*(?:\[[^@-~]*[@-~]|[O\x00\xe0].|[^\x1b\[O\x00\xe0])", re.DOTALL
+)
+_MAX_WINDOWS_ESCAPE_TAIL = 32
 
 
 def parse_key(char: str, escape_tail: str = "") -> str | None:
@@ -177,19 +184,37 @@ def _read_escape_tail_fd(fd: int, timeout: float) -> str:
     return tail
 
 
-def _read_key_windows(
-    timeout: float | None = None,
-) -> str | None:  # pragma: no cover - Windows only
-    if timeout is not None:
-        deadline = time.monotonic() + timeout
-        while not msvcrt.kbhit():  # type: ignore[attr-defined]
-            if time.monotonic() >= deadline:
-                return ""
-            time.sleep(0.01)
+def _wait_for_key_windows(timeout: float) -> bool:
+    deadline = time.monotonic() + timeout
+    while not msvcrt.kbhit():  # type: ignore[attr-defined]
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.01)
+    return True
+
+
+def _read_escape_tail_windows(timeout: float) -> str:
+    """Read the rest of a VT sequence, which consoles with VT input enabled send for keys."""
+    tail = ""
+    while (
+        len(tail) < _MAX_WINDOWS_ESCAPE_TAIL
+        and not _COMPLETE_ESCAPE_TAIL.fullmatch(tail)
+        and _wait_for_key_windows(timeout)
+    ):
+        tail += msvcrt.getwch()  # type: ignore[attr-defined]
+    return tail
+
+
+def _read_key_windows(escape_timeout: float, timeout: float | None = None) -> str | None:
+    if timeout is not None and not _wait_for_key_windows(timeout):
+        return ""
     ch = msvcrt.getwch()  # type: ignore[attr-defined]
     if ch in ("\x00", "\xe0"):
         return _WINDOWS_SCAN_CODES.get(msvcrt.getwch())  # type: ignore[attr-defined]
-    return parse_key(ch)
+    tail = _read_escape_tail_windows(escape_timeout) if ch == "\x1b" else ""
+    if not tail.strip("\x1b"):  # Only queued Escape presses, no sequence.
+        tail = ""
+    return parse_key(ch, tail)
 
 
 def read_key(
@@ -209,8 +234,8 @@ def read_key(
     stream = stream if stream is not None else sys.stdin
     fd = _fileno(stream) if _HAS_SELECT else None
     while True:
-        if _HAS_MSVCRT and stream is sys.stdin:  # pragma: no cover - Windows
-            key = _read_key_windows(timeout)
+        if _HAS_MSVCRT and stream is sys.stdin:
+            key = _read_key_windows(escape_timeout, timeout)
             if key == "" and timeout is not None:
                 return ""
         elif fd is not None:
