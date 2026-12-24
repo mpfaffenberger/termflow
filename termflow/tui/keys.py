@@ -84,8 +84,10 @@ _WINDOWS_SCAN_CODES: dict[str, str] = {
     "S": Key.DELETE,
 }
 
-#: A whole CSI, SS3 or Alt+key tail, including any extra leading ESCs.
-_COMPLETE_ESCAPE_TAIL = re.compile(r"\x1b*(?:\[[^@-~]*[@-~]|O.|[^\x1b\[O])", re.DOTALL)
+#: A whole CSI, SS3, scan-code or Alt+key tail, including any extra leading ESCs.
+_COMPLETE_ESCAPE_TAIL = re.compile(
+    r"\x1b*(?:\[[^@-~]*[@-~]|[O\x00\xe0].|[^\x1b\[O\x00\xe0])", re.DOTALL
+)
 _MAX_WINDOWS_ESCAPE_TAIL = 32
 
 

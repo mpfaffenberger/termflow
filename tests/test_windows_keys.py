@@ -85,6 +85,8 @@ def test_decodes_one_key(console: Callable[..., FakeConsole], chars: str, expect
         "\x1b\x1b[B",  # Alt+Down
         "\x1b\x1bOB",
         "\xe0\x01",
+        "\x1b\xe0P",  # ESC-prefixed scan codes
+        "\x1b\x00G",
         "\x1b[" + "1" * (keys._MAX_WINDOWS_ESCAPE_TAIL - 1),  # length cap
     ],
 )
